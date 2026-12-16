@@ -2,8 +2,9 @@ welcome:
   id: welcome
   name: Welcome
   message: >
-    Welcome! I am a demo banking assistant. I can help with card blocking,
-    loan information, account-data limitations or connecting you to a human agent.
+    Welcome! I am a demo banking assistant. I can help with card blocking, card limits,
+    payments and transfers, loan information, exchange-rate questions, complaints,
+    account-data limitations or connecting you to a human agent.
 
 routes:
   - id: card_blocking
@@ -15,10 +16,12 @@ routes:
     examples:
       - I lost my card
       - My card was stolen
+      - Someone stole my credit card
       - Block my debit card
       - Freeze my credit card
       - Someone used my card without permission
       - I think my card has been compromised
+      - I can't find my wallet with my bank card
     response_style: >
       Be calm, concise, and action-oriented. Tell the user what to do immediately.
 
@@ -32,6 +35,8 @@ routes:
       - What loans do you offer?
       - Can I get a housing loan?
       - What is the interest rate for a personal loan?
+      - How much interest would I pay on a car loan?
+      - I want to finance a new car
       - What documents do I need for a loan?
       - Am I eligible for a loan?
     response_style: >
@@ -51,6 +56,96 @@ routes:
       I cannot access real account data in this demo. In a real banking system,
       this route would call a secure account API after user authentication.
 
+  # --- Zadatak 1: nove rute ---------------------------------------------
+
+  - id: payments_transfers
+    name: Payments and Transfers
+    description: >
+      User asks how to send money, about fees or execution times for domestic, SEPA,
+      instant or international transfers, or about creating, changing or cancelling
+      standing orders.
+    type: rag
+    corpus:
+      - corpus/payments_and_transfers.md
+    examples:
+      - How much does an international transfer cost?
+      - What is the fee for sending money abroad?
+      - How long does a SEPA transfer take?
+      - Do you support instant payments?
+      - Can I send money to someone on a weekend?
+      - How do I change my standing order?
+      - I want to set up a monthly payment for my rent
+      - What do I need to send money to the USA?
+      - I sent money to the wrong IBAN, what now?
+      - What does the SHA or OUR fee option mean?
+    response_style: >
+      Answer clearly and concretely using only the payment rules and fees from the document.
+      Mention the relevant channel (mobile banking, internet banking or branch) when it helps.
+      Do not invent fees, exchange rates or execution times that are not in the context.
+
+  - id: card_limits
+    name: Card Limits
+    description: >
+      User asks about daily card limits for ATM cash withdrawals, shop or online payments,
+      contactless payments, ATM fees, or how to change a card limit.
+      Not for lost, stolen or misused cards.
+    type: rag
+    corpus:
+      - corpus/card_limits.md
+    examples:
+      - What is the daily ATM withdrawal limit?
+      - How much cash can I take out per day?
+      - How do I increase my card limit?
+      - My card payment was declined because of the limit
+      - Can I raise my online shopping limit for one week?
+      - What is the contactless limit without PIN?
+      - Is there a fee for withdrawing cash at another bank's ATM?
+      - What are the spending limits on my debit card?
+    response_style: >
+      Give the specific limit or fee from the document and explain how the user can change it
+      in the app. If the user mentions payments they did not make, tell them to block the card.
+
+  - id: exchange_rates
+    name: Exchange Rates
+    description: >
+      User asks for current currency exchange rates or wants to convert an amount
+      between currencies.
+    type: static
+    examples:
+      - What is the euro to dollar exchange rate today?
+      - How many Swiss francs do I get for 100 euros?
+      - Convert 500 EUR to GBP
+      - What is your buying rate for US dollars?
+      - Show me today's exchange rate list
+      - How much is one pound in euros right now?
+    static_response: >
+      I cannot provide live exchange rates in this demo, because rates change during the day
+      and a wrong rate could lead to a wrong financial decision. In a real banking system you
+      would see the official Demo Bank exchange rate list in mobile banking (Exchange > Rates),
+      and the exact rate is always shown before you confirm a currency exchange or transfer.
+
+  - id: complaints
+    name: Complaints
+    description: >
+      User wants to file a formal complaint about a bank service, fee, charge or employee,
+      or is dissatisfied with how the bank handled their request.
+    type: handoff
+    examples:
+      - I want to file a complaint
+      - I would like to make a formal complaint about your service
+      - How do I submit a complaint to the bank?
+      - You charged me a fee I never agreed to and I want to complain
+      - I was charged twice for the same payment and want my money back
+      - I am very unhappy with how my request was handled
+      - The staff at the branch were rude and I want to report it
+    handoff_message: >
+      I am sorry to hear that. Complaints are handled by our complaints team, so I will mark
+      this conversation for handoff to a human agent. In a real banking system, a complaints
+      specialist would register your complaint, confirm it to you in writing and reply within
+      the deadline required by regulations.
+
+  # --- Postojece opce rute ----------------------------------------------
+
   - id: small_talk
     name: Small Talk
     description: Greeting, thanks, goodbye, or general casual conversation.
@@ -62,6 +157,8 @@ routes:
       - Good morning
       - Who are you?
       - Goodbye
+      - Goodbye and thank you
+      - Thanks, that's all for today
     response_style: >
       Be friendly and brief. Explain that you are a demo banking assistant.
 
@@ -74,6 +171,7 @@ routes:
       - Can I speak with an agent?
       - Connect me to customer support
       - I need a real person
+      - I want a real person, please
       - Transfer me to an employee
       - I want to speak with a bank representative
       - Can someone call me?
@@ -132,4 +230,5 @@ fallback:
   id: fallback
   response: >
     I am not sure which banking topic this belongs to. Could you rephrase your question
-    or ask about card blocking, loans, account balance, or general banking help?
+    or ask about card blocking, card limits, payments and transfers, loans, exchange rates,
+    complaints or account balance?
