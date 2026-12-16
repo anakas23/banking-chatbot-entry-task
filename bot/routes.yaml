@@ -4,7 +4,7 @@ welcome:
   message: >
     Welcome! I am a demo banking assistant. I can help with card blocking, card limits,
     payments and transfers, loan information, exchange-rate questions, complaints,
-    account-data limitations or connecting you to a human agent.
+    the "Najbrži prst" giveaway, account-data limitations or connecting you to a human agent.
 
 routes:
   - id: card_blocking
@@ -144,6 +144,67 @@ routes:
       specialist would register your complaint, confirm it to you in writing and reply within
       the deadline required by regulations.
 
+  # --- Zadatak 2: nagradna igra "Najbrži prst" --------------------------
+
+  - id: giveaway_entry
+    name: Giveaway Entry
+    description: >
+      User explicitly wants to enter, join, register for or take part in the "Najbrži prst"
+      (fastest finger) prize giveaway right now.
+    type: static
+    examples:
+      - I want to enter the giveaway
+      - Sign me up for the Najbrži prst prize game
+      - Enter me in the fastest finger contest
+      - I want to participate in the prize draw
+      - Count me in for the giveaway
+      - Register me for the Najbrzi prst game
+      - Let me join the prize game now
+      - I would like to take part in the giveaway
+      - I want to participate in Najbrži prst
+      - Add me as a participant in the fastest finger game
+    # Sigurna zadana poruka: prikazuje se samo ako akcija nije vratila potvrđen rezultat
+    # (pad, timeout, neispravan izlaz). Nikad ne obećava nagradu.
+    static_response: >
+      Sorry, I could not process your giveaway entry right now. Your entry was not confirmed
+      and no prize has been assigned. Please try again in a few minutes.
+    on_enter:
+      script: actions/giveaway_entry.py
+      timeout_seconds: 5
+      config:
+        # Promjenom game_id pokreće se nova, neovisna instanca igre.
+        game_id: najbrzi_prst_2026_01
+        prizes:
+          - {id: car, name: a passenger car}
+          - {id: laptop, name: a laptop}
+          - {id: mobile_phone, name: a mobile phone}
+          - {id: keychain, name: a keychain}
+          - {id: keychain, name: a keychain}
+          - {id: keychain, name: a keychain}
+
+  - id: giveaway_rules
+    name: Giveaway Rules
+    description: >
+      User asks about the rules of the "Najbrži prst" giveaway: who can take part,
+      which prizes exist, how winners are chosen, or how long it lasts. Does not enter the user.
+    type: rag
+    corpus:
+      - corpus/pravila_nagradne_igre_najbrzi_prst.md
+    examples:
+      - What are the rules of the giveaway?
+      - What prizes can I win in Najbrži prst?
+      - Which prizes are there in the fastest finger contest?
+      - What rewards does the Najbrži prst giveaway offer?        - Is there a car among the giveaway prizes?
+      - Who can take part in the prize game?
+      - How are the giveaway winners chosen?
+      - Can anonymous users join the giveaway?
+      - How long does the fastest finger contest last?
+      - Tell me more about the Najbrži prst game before I decide
+    response_style: >
+      Answer in English, briefly, based only on the giveaway rules document. Do not say that the
+      user has entered or won anything. If the user wants to take part, tell them to say
+      "I want to enter the giveaway".
+
   # --- Postojece opce rute ----------------------------------------------
 
   - id: small_talk
@@ -231,4 +292,4 @@ fallback:
   response: >
     I am not sure which banking topic this belongs to. Could you rephrase your question
     or ask about card blocking, card limits, payments and transfers, loans, exchange rates,
-    complaints or account balance?
+    complaints, account balance or the "Najbrži prst" giveaway?
